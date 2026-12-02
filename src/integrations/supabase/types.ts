@@ -25,6 +25,7 @@ export type Database = {
           stage_name: Database["public"]["Enums"]["production_stage"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           completed_at?: string | null
@@ -78,6 +79,7 @@ export type Database = {
           vertical: string | null
           voice_over_artist: string | null
         }
+        ComputedFields: never
         Insert: {
           comments?: string | null
           course_outline?: string | null
