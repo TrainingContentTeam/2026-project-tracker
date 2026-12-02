@@ -1,2 +1,4 @@
 - [x] Add email password recovery and a public new-password page.
 - [x] Verify recovery controls and request a reset email for the requesting user (accepted; inbox delivery and password change await the user).
+- [x] Restrict the two selected broad course and stage access findings.
+- [x] Verify safe public reads and approved-user editing, then update only those findings.

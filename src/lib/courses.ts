@@ -52,27 +52,69 @@ export interface CourseWithStages extends Course {
   stages: CourseStage[];
 }
 
-export async function fetchCourses(): Promise<CourseWithStages[]> {
-  const { data: courses, error } = await supabase
-    .from("courses")
-    .select("*, course_stages(*)")
-    .order("due_date", { ascending: true, nullsFirst: false });
-  if (error) throw error;
-  return (courses ?? []).map((c: any) => ({
-    ...c,
-    stages: (c.course_stages ?? []) as CourseStage[],
+export async function fetchCourses(includePrivateDetails = false): Promise<CourseWithStages[]> {
+  if (includePrivateDetails) {
+    const { data: courses, error } = await supabase
+      .from("courses")
+      .select("*, course_stages(*)")
+      .order("due_date", { ascending: true, nullsFirst: false });
+    if (error) throw error;
+    return (courses ?? []).map((c: any) => ({
+      ...c,
+      stages: (c.course_stages ?? []) as CourseStage[],
+    }));
+  }
+
+  const [coursesResult, stagesResult] = await Promise.all([
+    supabase
+      .from("public_courses")
+      .select("*")
+      .order("due_date", { ascending: true, nullsFirst: false }),
+    supabase.from("public_course_stages").select("*"),
+  ]);
+  if (coursesResult.error) throw coursesResult.error;
+  if (stagesResult.error) throw stagesResult.error;
+
+  const stagesByCourse = new Map<string, CourseStage[]>();
+  const publicStages = (stagesResult.data ?? []) as unknown as CourseStage[];
+  for (const stage of publicStages) {
+    const courseStages = stagesByCourse.get(stage.course_id) ?? [];
+    courseStages.push(stage);
+    stagesByCourse.set(stage.course_id, courseStages);
+  }
+
+  const publicCourses = (coursesResult.data ?? []) as unknown as Array<Omit<Course, "sme_email">>;
+  return publicCourses.map((course) => ({
+    ...course,
+    sme_email: null,
+    stages: stagesByCourse.get(course.id) ?? [],
   }));
 }
 
-export async function fetchCourse(id: string): Promise<CourseWithStages | null> {
-  const { data, error } = await supabase
-    .from("courses")
-    .select("*, course_stages(*)")
-    .eq("id", id)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) return null;
-  return { ...(data as any), stages: ((data as any).course_stages ?? []) as CourseStage[] };
+export async function fetchCourse(id: string, includePrivateDetails = false): Promise<CourseWithStages | null> {
+  if (includePrivateDetails) {
+    const { data, error } = await supabase
+      .from("courses")
+      .select("*, course_stages(*)")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    return { ...(data as any), stages: ((data as any).course_stages ?? []) as CourseStage[] };
+  }
+
+  const [courseResult, stagesResult] = await Promise.all([
+    supabase.from("public_courses").select("*").eq("id", id).maybeSingle(),
+    supabase.from("public_course_stages").select("*").eq("course_id", id),
+  ]);
+  if (courseResult.error) throw courseResult.error;
+  if (stagesResult.error) throw stagesResult.error;
+  if (!courseResult.data) return null;
+  return {
+    ...(courseResult.data as unknown as Omit<Course, "sme_email">),
+    sme_email: null,
+    stages: (stagesResult.data ?? []) as unknown as CourseStage[],
+  };
 }
 
 export function progressOf(stages: CourseStage[]): { done: number; total: number; pct: number } {

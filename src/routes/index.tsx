@@ -39,14 +39,14 @@ function Dashboard() {
   async function load() {
     setLoading(true);
     try {
-      const data = await fetchCourses();
+      const data = await fetchCourses(!!session);
       setCourses(data);
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [session]);
 
   const courses2026 = useMemo(
     () => courses.filter((c) => {

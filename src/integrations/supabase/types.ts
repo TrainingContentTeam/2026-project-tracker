@@ -54,6 +54,13 @@ export type Database = {
             referencedRelation: "courses"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "course_stages_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_courses"
+            referencedColumns: ["id"]
+          },
         ]
       }
       courses: {
@@ -126,14 +133,155 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      public_course_stages: {
+        Row: {
+          completed: boolean | null
+          completed_at: string | null
+          course_id: string | null
+          created_at: string | null
+          id: string | null
+          notes: string | null
+          stage_name: Database["public"]["Enums"]["production_stage"] | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed?: boolean | null
+          completed_at?: string | null
+          course_id?: string | null
+          created_at?: string | null
+          id?: string | null
+          notes?: string | null
+          stage_name?: Database["public"]["Enums"]["production_stage"] | null
+          updated_at?: string | null
+        }
+        Update: {
+          completed?: boolean | null
+          completed_at?: string | null
+          course_id?: string | null
+          created_at?: string | null
+          id?: string | null
+          notes?: string | null
+          stage_name?: Database["public"]["Enums"]["production_stage"] | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_stages_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_stages_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "public_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      public_courses: {
+        Row: {
+          comments: string | null
+          course_outline: string | null
+          created_at: string | null
+          date_assigned: string | null
+          due_date: string | null
+          id: string | null
+          legal_review_contact: string | null
+          lesson_plan: string | null
+          name: string | null
+          progress_note: string | null
+          quarter: string | null
+          sharepoint_link: string | null
+          sme: string | null
+          start_date: string | null
+          technical_tools: string | null
+          updated_at: string | null
+          uploaded_to_lms: string | null
+          vertical: string | null
+          voice_over_artist: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          comments?: string | null
+          course_outline?: string | null
+          created_at?: string | null
+          date_assigned?: string | null
+          due_date?: string | null
+          id?: string | null
+          legal_review_contact?: string | null
+          lesson_plan?: string | null
+          name?: string | null
+          progress_note?: string | null
+          quarter?: string | null
+          sharepoint_link?: string | null
+          sme?: string | null
+          start_date?: string | null
+          technical_tools?: string | null
+          updated_at?: string | null
+          uploaded_to_lms?: string | null
+          vertical?: string | null
+          voice_over_artist?: string | null
+        }
+        Update: {
+          comments?: string | null
+          course_outline?: string | null
+          created_at?: string | null
+          date_assigned?: string | null
+          due_date?: string | null
+          id?: string | null
+          legal_review_contact?: string | null
+          lesson_plan?: string | null
+          name?: string | null
+          progress_note?: string | null
+          quarter?: string | null
+          sharepoint_link?: string | null
+          sme?: string | null
+          start_date?: string | null
+          technical_tools?: string | null
+          updated_at?: string | null
+          uploaded_to_lms?: string | null
+          vertical?: string | null
+          voice_over_artist?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
+      app_role: "admin" | "editor"
       production_stage:
         | "SME"
         | "Peer Review"
@@ -273,6 +421,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "editor"],
       production_stage: [
         "SME",
         "Peer Review",

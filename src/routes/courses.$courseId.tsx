@@ -44,12 +44,12 @@ function CourseDetail() {
 
   async function load() {
     setLoading(true);
-    const c = await fetchCourse(courseId);
+    const c = await fetchCourse(courseId, !!session);
     setCourse(c);
     setLoading(false);
   }
 
-  useEffect(() => { load(); }, [courseId]);
+  useEffect(() => { load(); }, [courseId, session]);
 
   async function toggleStage(stage: CourseStage, completed: boolean) {
     const { error } = await supabase
